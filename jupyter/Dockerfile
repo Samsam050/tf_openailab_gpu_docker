@@ -1,13 +1,14 @@
-FROM nvidia/cuda:9.0-cudnn7-devel
+FROM nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04
 LABEL maintainer="Todor Stoyanov"
-
+ENV DEBIAN_FRONTEND=noninteractive
 # 0 installing CUDA all the way
 WORKDIR /
 #Installing Python, Jupyter, Tensorflow, OpenAI Gym
 ###################################################
 # 1. installing python2 and python3
 RUN apt-get update && \
-	apt install -y --no-install-recommends python3-pip python-pip python3 python
+    apt install -y --no-install-recommends python3 python3-pip python-is-python3
+
 # 1.1 uppgrade pip and pip3
 RUN pip3 install --upgrade pip setuptools && pip install --upgrade pip
 
@@ -17,11 +18,11 @@ RUN pip3 install jupyter pandas matplotlib scipy seaborn scikit-learn scikit-Ima
 
 # 3. installing Tensorflow (GPU)
 # see here https://www.tensorflow.org/install/install_linux#InstallingNativePip
-RUN pip3 install tensorflow-gpu
+RUN pip3 install tensorflow
 
 # 4. installing X and xvfb so we can SEE the action using a remote desktop access (VNC)
 # and because this is the last apt, let's clean up after ourselves
-RUN apt-get update && apt-get install -y vim python-opengl python3-opengl
+RUN apt-get update && apt-get install -y vim python3-opengl
 RUN apt-get install -y x11vnc xvfb fluxbox wmctrl && \
         apt-get clean && \
         rm -rf /var/lib/apt/lists/* && \
